@@ -6,7 +6,7 @@
 
 ## What it does
 
-After a hurricane, did federal medical missions (ESF-8 mission assignments, led by HHS) match the number of medically fragile people exposed? Only ESF-8 missions are counted; other federal medical help (HHS public health emergencies, Medicare waivers, FEMA Public Assistance repaying states) is not, so total federal help is higher.
+After a hurricane, did federal medical missions (ESF-8 mission assignments, led by HHS) match the number of medically fragile people exposed? Only ESF-8 missions are counted; other federal medical help (FEMA mass-care medical supplies for shelters under ESF-6, HHS public health emergencies, Medicare waivers, FEMA Public Assistance repaying states) is not, so total federal help is higher.
 
 For each storm-state (one hurricane in one state; 63 of them, from 27 storms, 2016–2022), the tool does five things:
 

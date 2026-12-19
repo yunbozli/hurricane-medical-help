@@ -37,7 +37,7 @@ button{width:auto;cursor:pointer;margin-top:6px}
 </head>
 <body>
 <h1>Hurricane medical mission model</h1>
-<p>Our model predicts how many dollars of federal medical help a hurricane should bring to a state, measured as FEMA <b>ESF-8 mission assignments</b> (public health and medical missions, led by HHS). It then compares that with what was actually assigned. A storm-state is <b>flagged</b> if the model expected at least $100,000 but it got less than 10% of that. A flag is a question to look into, not proof that no one helped: we only count ESF-8 missions, not other federal or state medical help.</p>
+<p>Our model predicts how many dollars of FEMA <b>ESF-8 mission assignments</b> (federal public health and medical missions, led by HHS: medical teams, medical stations, patient moves) a hurricane should bring to a state. It then compares that with what was actually assigned. A storm-state is <b>flagged</b> if the model expected at least $100,000 but it got less than 10% of that. A flag is a question to look into, not proof that no one helped. ESF-8 is only one channel: we do not count medical supplies FEMA sends to shelters under mass care (ESF-6), FEMA Public Assistance money that repays states for emergency medical care, HHS actions under its own authority, or state help.</p>
 <p class="note">Team MBHS T, Montgomery Blair High School. 2027 Presidential SI Challenge, Trailblazer Track. Code and data: <a href="https://github.com/yunbozli/hurricane-medical-help">github.com/yunbozli/hurricane-medical-help</a></p>
 
 <h2>1. Every storm-state (63 rows, 2016&ndash;2022)</h2>
