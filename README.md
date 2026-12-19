@@ -16,7 +16,7 @@ For each storm-state (one hurricane in one state; 63 of them, from 27 storms, 20
 4. **Compares** that with the actual help in FEMA Mission Assignments.
 5. **Flags** the storm-state if it was expected to get at least $100,000 but got under 10% of that. A flag is a question for the state and FEMA, not proof that no one helped.
 
-The demo page runs the same model in your browser: pick a storm and it trains on the others and shows each step.
+The demo page has four parts: a table of all 63 storm-states (inputs, expected dollars with the storm held out, actual dollars), a plot, a form to run the model on your own numbers, a training/test accuracy table with false positives, and which inputs matter (model weights and a PCA of the inputs). It runs the same model as the Python code.
 
 ## Results
 
