@@ -6,13 +6,13 @@
 
 ## What it does
 
-After a hurricane, did federal medical help match the number of medically fragile people exposed?
+After a hurricane, did federal medical missions (ESF-8 mission assignments, led by HHS) match the number of medically fragile people exposed? Only ESF-8 missions are counted; other federal medical help (HHS public health emergencies, Medicare waivers, FEMA Public Assistance repaying states) is not, so total federal help is higher.
 
 For each storm-state (one hurricane in one state; 63 of them, from 27 storms, 2016–2022), the tool does five things:
 
 1. **Estimates medical exposure:** power-dependent Medicare residents in the state (HHS emPOWER) × the share of the state's homes that FEMA's Hazus model rates as damaged.
 2. **Trains a two-part model** on every *other* storm. Part 1 is logistic regression for the chance of any federal medical (ESF-8) mission. Part 2 is ridge regression for the dollars when a mission is sent.
-3. **Predicts expected federal medical help** for the held-out storm: chance × dollars.
+3. **Predicts expected ESF-8 mission help** for the held-out storm: chance × dollars.
 4. **Compares** that with the actual help in FEMA Mission Assignments.
 5. **Flags** the storm-state if it was expected to get at least $100,000 but got under 10% of that. A flag is a question for the state and FEMA, not proof that no one helped.
 
@@ -20,7 +20,7 @@ The demo page runs the same model in your browser: pick a storm and it trains on
 
 ## Results
 
-- 16 of 63 storm-states were flagged, all with $0 of federal medical help.
+- 16 of 63 storm-states were flagged, all with $0 of ESF-8 mission help.
 - Exposure has the largest weight in whether any mission is sent.
 - Property damage alone predicts help slightly better (Spearman 0.60 vs. 0.49; the uncertainty ranges overlap).
 
