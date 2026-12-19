@@ -1,0 +1,5 @@
+test,method,TP,FP,FN,TN,accuracy,precision,recall,specificity,spearman_median,auc_median,mae_log_dollars_median
+"80/20 splits (pooled, 500 test sets)",model,1438,1373,646,3461,0.708,0.512,0.69,0.716,0.531,0.79,7.35
+"80/20 splits (pooled, 500 test sets)",econ_only,1695,1650,389,3184,0.705,0.507,0.813,0.659,0.629,0.867,7.43
+leave one storm out (main),model,13,13,6,31,0.698,0.5,0.684,0.705,0.494,0.761,7.4
+leave one storm out (main),econ_only,15,14,4,30,0.714,0.517,0.789,0.682,0.603,0.839,7.42
