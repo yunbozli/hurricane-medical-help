@@ -1,0 +1,5 @@
+,part1_chance_of_mission,part2_log_dollars_if_mission
+log_exposed,0.94,1.7
+log_econ_loss,0.43,0.43
+near_land_max_wind_kt,0.02,1.66
+log_counties,-0.12,-0.8

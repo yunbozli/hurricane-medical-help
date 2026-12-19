@@ -1,0 +1,7 @@
+question,measure,spearman,p_value
+Does exposure track NOAA indirect deaths + injuries?,exposure (any damage),0.461,0.0001
+,exposure (heavy damage),0.398,0.0012
+,Hazus economic loss alone,0.411,0.0008
+Does federal medical help scale with exposure?,exposure (any damage) vs ESF-8 dollars,0.538,0.0
+,exposure (heavy damage) vs ESF-8 dollars,0.595,0.0
+,Hazus economic loss vs ESF-8 dollars,0.609,0.0

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hurricane medical help check</title>
+<meta name="claude:search" content="An interactive demo that picks a hurricane and state, estimates how many medically fragile residents were in damaged homes, trains a model on the other storms, and compares the federal medical help it expects with the help that actually came. A control-room style readout with a step-by-step model run and a scatter chart of 63 storm-states from 2016 to 2022. Also called a gap finder or expected-versus-actual checker.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#22272b);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4a535b,#a7b0b8);--line:light-dark(#b9c1c8,#363d43);--red:#e8251a;--ok:light-dark(#1f5f8b,#7cb8e0);--over:light-dark(#5b3f99,#b59cf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#0b0d0f;color:#fff}
+header h1{font-size:clamp(28px,4.2vw,46px);max-width:22ch}
+header p{color:#c9d0d6;max-width:68ch;margin:12px 0 0}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.pick select{flex:1 1 260px;max-width:420px;background:#22272b;color:#fff;border-color:#4a535b}
+.pick button{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{background:transparent;color:#fff;border-color:#4a535b;font-size:14px;min-height:40px}
+.chips button[aria-pressed=true]{border-color:#fff;background:#22272b}
+.chips span{color:#a7b0b8;font-size:14px;align-self:center;margin-right:4px}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Did federal medical help match the fragile people a hurricane exposed?</h1>
+  <p>Pick a storm and state. The tool estimates how many people on oxygen, dialysis and other powered medical equipment were in damaged homes, trains a model on every <b>other</b> storm, and compares the federal medical help that model expects with the help that actually came.</p>
+  <div class="pick">
+    <label for="sel" style="position:absolute;left:-9999px">Storm and state</label>
+    <select id="sel"></select>
+    <button id="run" type="button">Run the model</button>
+  </div>
+  <div class="chips" id="chips"><span>Try:</span></div>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px}
+.readout h2{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--mute)}
+.readout .storm{font-size:clamp(30px,4vw,42px);margin:6px 0 16px}
+.verdict{display:inline-block;font-weight:700;font-family:"Inter Tight",sans-serif;font-size:20px;padding:8px 14px;border-radius:6px;color:#fff;background:var(--ok)}
+.verdict.under{background:var(--red)}.verdict.over{background:var(--over)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.pair div{border-top:3px solid var(--line);padding-top:8px}
+.pair .num{font-size:clamp(28px,3.4vw,38px)}
+.pair small,.lbl{color:var(--mute);font-size:14px;display:block}
+.bars{margin:6px 0 4px}
+.bar{height:22px;border-radius:3px;background:var(--line);position:relative;margin:4px 0}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--ink);transition:width .6s}
+.bar.exp i{background:var(--mute)}
+.note{font-size:15px;margin-top:14px;padding:12px;border-left:4px solid var(--red);background:light-dark(#fbeceb,#2d1f1e)}
+.note.plain{border-color:var(--line);background:transparent}
+.steps{display:grid;gap:12px}
+.step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;opacity:.35;transition:opacity .4s}
+.step.on{opacity:1}
+.step b.n{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:"Inter Tight",sans-serif}
+.step h3{font-size:18px;margin:6px 0 4px}
+.step p{margin:0;color:var(--mute);font-size:15px}
+.calc{font-family:"Inter Tight",sans-serif;font-size:19px;margin-top:6px;color:var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.facts b{display:block;color:var(--ink);font-size:18px;font-family:"Inter Tight",sans-serif}
+</style>
+<section class="band"><div class="wrap main">
+  <div class="card readout" aria-live="polite">
+    <h2>Result for</h2>
+    <div class="storm" id="rName"></div>
+    <span class="verdict" id="rVerdict"></span>
+    <div class="pair">
+      <div><small>Expected federal medical help</small><span class="num" id="rExp"></span></div>
+      <div><small>Actual federal medical help</small><span class="num" id="rAct"></span></div>
+    </div>
+    <div class="bars" aria-hidden="true">
+      <span class="lbl">Expected</span><div class="bar exp"><i id="bExp" style="width:0"></i></div>
+      <span class="lbl">Actual</span><div class="bar"><i id="bAct" style="width:0"></i></div>
+      <span class="lbl" style="font-size:13px">Bars on a log scale, $100 to $1 billion</span>
+    </div>
+    <div class="facts" id="rFacts"></div>
+    <div class="note" id="rNote"></div>
+  </div>
+  <div class="card steps">
+    <div class="step" id="s1"><b class="n">1</b><div><h3>Estimate medical exposure</h3>
+      <p>Medicare residents on power-dependent equipment in the state (HHS emPOWER) &times; share of households in homes FEMA's Hazus model rates as damaged.</p>
+      <div class="calc" id="c1"></div></div></div>
+    <div class="step" id="s2"><b class="n">2</b><div><h3>Train on the other storms</h3>
+      <p>Every state hit by this storm is hidden. Logistic regression learns the chance of any federal medical (ESF-8) mission; ridge regression learns the dollars when one is sent. Inputs: exposure, Hazus economic loss, wind near land, declared counties.</p>
+      <div class="calc" id="c2"></div></div></div>
+    <div class="step" id="s3"><b class="n">3</b><div><h3>Predict this storm-state</h3>
+      <p>Expected help = chance of a mission &times; dollars if one is sent.</p>
+      <div class="calc" id="c3"></div></div></div>
+    <div class="step" id="s4"><b class="n">4</b><div><h3>Compare with what came</h3>
+      <p>Under-served: expected at least $100,000 but got under 10% of it. Over: got more than 10&times; expected. Rules fixed before the results were read.</p>
+      <div class="calc" id="c4"></div></div></div>
+  </div>
+</div></section>
+
+<style>
+.chart h2{font-size:clamp(22px,2.6vw,30px);max-width:40ch}
+.chart p{color:var(--mute);margin:8px 0 0;max-width:70ch}
+#plot{width:100%;height:440px;display:block;margin-top:14px}
+#plot text{font:12px Inter,sans-serif;fill:var(--mute)}
+#plot .lab{fill:var(--ink);font-weight:600}
+#plot circle{cursor:pointer}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap card chart">
+  <h2 id="chartTitle">All 63 storm-states, each predicted with its own storm held out</h2>
+  <p>Each dot is one hurricane in one state, 2016&ndash;2022. Dots on the bottom band got no federal medical mission. Tap a dot to run it.</p>
+  <svg id="plot" role="img" aria-label="Scatter chart of expected versus actual federal medical help for 63 storm-states"></svg>
+  <div class="key"><span><i style="background:var(--ok)"></i>about as expected</span><span><i style="background:var(--red)"></i>under-served</span><span><i style="background:var(--over)"></i>over 10&times; expected</span><span>dashed line: actual = expected</span></div>
+</div></section>
+
+<style>
+.foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.foot h3{font-size:18px;margin-bottom:8px}
+.foot p,.foot li{font-size:15px;color:var(--mute);margin:0 0 6px}
+.foot ul{margin:0;padding-left:18px}
+.foot table{width:100%;border-collapse:collapse;font-size:14px}
+.foot td,.foot th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.foot a{color:var(--ink)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap foot">
+  <div class="card"><h3>How well it predicts (storm held out)</h3>
+    <div class="scroll"><table><thead><tr><th>Method</th><th>Ranks dollars</th><th>Picks missions</th></tr></thead><tbody>
+      <tr><td>This model</td><td>0.49</td><td>AUC 0.76</td></tr>
+      <tr><td>Economic loss alone</td><td>0.60</td><td>AUC 0.84</td></tr>
+      <tr><td>No skill (chance)</td><td>0</td><td>AUC 0.50</td></tr></tbody></table></div>
+    <p style="margin-top:10px">Spearman rank correlation, 63 storm-states, 27 storms. Property damage alone predicts help slightly better (ranges overlap); exposure is kept so the question is about fragile people, not property.</p></div>
+  <div class="card"><h3>What a flag means</h3><ul>
+    <li>A question for the state and FEMA, not proof that no one helped. States can cover medical needs themselves.</li>
+    <li>Help received is not help needed: federal records show decisions, not need.</li>
+    <li>Exposure counts damaged homes only, not power outages, so it is a lower bound.</li>
+    <li>Fragile residents are assumed spread like households across the state.</li></ul></div>
+  <div class="card"><h3>Data (all public)</h3><ul>
+    <li><a href="https://www.fema.gov/openfema-data-page/mission-assignments-v3">FEMA Mission Assignments</a> (federal medical help)</li>
+    <li><a href="https://catalog.data.gov/dataset/hhs-empower-map-historical-datasets">HHS emPOWER</a> (power-dependent residents)</li>
+    <li><a href="https://hazards.fema.gov/hazus-loss-library/about">FEMA Hazus Loss Library</a> (damage)</li>
+    <li><a href="https://www.ncei.noaa.gov/products/international-best-track-archive">NOAA IBTrACS</a> (wind), FEMA declarations, Census households</li></ul>
+    <p>The model runs in this page; it reproduces the team's Python results (run_expected_help.py) to within 1% for every flagged row.</p></div>
+</div></section>
+
+<script>
+const ROWS = [{"storm":"Maria","year":2017,"state":"PR","exposed":10449.6,"pd_res":29539.0,"dmg":0.354,"econ":27327570997.0,"wind":136.0,"counties":78,"dollars":426418328.0,"records":58,"apps":1120768,"mission":1},{"storm":"Irma","year":2017,"state":"FL","exposed":3701.4,"pd_res":158098.0,"dmg":0.023,"econ":7296089815.0,"wind":145.0,"counties":67,"dollars":57950865.0,"records":31,"apps":2628320,"mission":1},{"storm":"Ian","year":2022,"state":"FL","exposed":3380.3,"pd_res":180154.0,"dmg":0.019,"econ":4621034208.0,"wind":135.0,"counties":67,"dollars":9659474.0,"records":35,"apps":922217,"mission":1},{"storm":"Ida","year":2021,"state":"LA","exposed":2983.6,"pd_res":40240.0,"dmg":0.074,"econ":5514219666.0,"wind":130.0,"counties":64,"dollars":4186448.0,"records":53,"apps":804958,"mission":1},{"storm":"Laura","year":2020,"state":"LA","exposed":2045.8,"pd_res":38926.0,"dmg":0.053,"econ":7401516530.0,"wind":130.0,"counties":64,"dollars":2938371.0,"records":21,"apps":216709,"mission":1},{"storm":"Michael","year":2018,"state":"FL","exposed":1640.4,"pd_res":163844.0,"dmg":0.01,"econ":5766255860.0,"wind":140.0,"counties":35,"dollars":4223866.0,"records":23,"apps":101879,"mission":1},{"storm":"Zeta","year":2020,"state":"LA","exposed":1343.9,"pd_res":38926.0,"dmg":0.035,"econ":2187480779.0,"wind":100.0,"counties":64,"dollars":0.0,"records":4,"apps":15815,"mission":0},{"storm":"Florence","year":2018,"state":"NC","exposed":1073.8,"pd_res":94177.0,"dmg":0.011,"econ":1477517969.0,"wind":85.0,"counties":100,"dollars":1534783.0,"records":26,"apps":138111,"mission":1},{"storm":"Delta","year":2020,"state":"LA","exposed":1030.6,"pd_res":38926.0,"dmg":0.026,"econ":1092450211.0,"wind":90.0,"counties":64,"dollars":116622.0,"records":16,"apps":43672,"mission":1},{"storm":"Sally","year":2020,"state":"FL","exposed":561.8,"pd_res":170156.0,"dmg":0.003,"econ":762596451.0,"wind":95.0,"counties":14,"dollars":0.0,"records":0,"apps":33416,"mission":0},{"storm":"Harvey","year":2017,"state":"TX","exposed":504.6,"pd_res":153821.0,"dmg":0.003,"econ":2326730053.0,"wind":115.0,"counties":53,"dollars":14699857.0,"records":62,"apps":890926,"mission":1},{"storm":"Sally","year":2020,"state":"AL","exposed":370.6,"pd_res":53460.0,"dmg":0.007,"econ":513350940.0,"wind":95.0,"counties":67,"dollars":0.0,"records":0,"apps":74098,"mission":0},{"storm":"Fiona","year":2022,"state":"PR","exposed":340.9,"pd_res":40760.0,"dmg":0.008,"econ":394578943.0,"wind":90.0,"counties":78,"dollars":191722.0,"records":14,"apps":1239102,"mission":1},{"storm":"Lane","year":2018,"state":"HI","exposed":294.0,"pd_res":5008.0,"dmg":0.059,"econ":3665858124.0,"wind":48.0,"counties":4,"dollars":629018.0,"records":11,"apps":0,"mission":1},{"storm":"Zeta","year":2020,"state":"MS","exposed":253.1,"pd_res":35547.0,"dmg":0.007,"econ":246935932.0,"wind":100.0,"counties":13,"dollars":0.0,"records":0,"apps":17259,"mission":0},{"storm":"Michael","year":2018,"state":"GA","exposed":223.0,"pd_res":76249.0,"dmg":0.003,"econ":372295990.0,"wind":140.0,"counties":108,"dollars":0.0,"records":2,"apps":35866,"mission":0},{"storm":"Irma","year":2017,"state":"PR","exposed":188.3,"pd_res":29539.0,"dmg":0.006,"econ":367589364.0,"wind":145.0,"counties":37,"dollars":10353573.0,"records":10,"apps":5647,"mission":1},{"storm":"Matthew","year":2016,"state":"FL","exposed":134.3,"pd_res":157630.0,"dmg":0.001,"econ":329164974.0,"wind":130.0,"counties":29,"dollars":0.0,"records":2,"apps":41968,"mission":0},{"storm":"Barry","year":2019,"state":"LA","exposed":112.0,"pd_res":38373.0,"dmg":0.003,"econ":252055270.0,"wind":65.0,"counties":41,"dollars":128214.0,"records":9,"apps":0,"mission":1},{"storm":"Eta","year":2020,"state":"FL","exposed":104.5,"pd_res":170156.0,"dmg":0.001,"econ":207129021.0,"wind":130.0,"counties":13,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Isaias","year":2020,"state":"NY","exposed":89.1,"pd_res":111663.0,"dmg":0.001,"econ":741308732.0,"wind":80.0,"counties":7,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Ian","year":2022,"state":"SC","exposed":74.1,"pd_res":49482.0,"dmg":0.001,"econ":197822410.0,"wind":135.0,"counties":46,"dollars":0.0,"records":0,"apps":7149,"mission":0},{"storm":"Ian","year":2022,"state":"NC","exposed":66.0,"pd_res":102918.0,"dmg":0.001,"econ":258995265.0,"wind":135.0,"counties":100,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Laura","year":2020,"state":"TX","exposed":62.0,"pd_res":166036.0,"dmg":0.0,"econ":113887190.0,"wind":130.0,"counties":62,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Isaias","year":2020,"state":"NJ","exposed":60.0,"pd_res":45551.0,"dmg":0.001,"econ":704764436.0,"wind":80.0,"counties":11,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Matthew","year":2016,"state":"SC","exposed":57.6,"pd_res":43390.0,"dmg":0.001,"econ":225155283.0,"wind":130.0,"counties":46,"dollars":0.0,"records":0,"apps":46671,"mission":0},{"storm":"Michael","year":2018,"state":"AL","exposed":38.9,"pd_res":53441.0,"dmg":0.001,"econ":45657917.0,"wind":140.0,"counties":17,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Irma","year":2017,"state":"VI","exposed":33.0,"pd_res":75.0,"dmg":0.44,"econ":7556785306.0,"wind":145.0,"counties":3,"dollars":2843059.0,"records":22,"apps":15928,"mission":1},{"storm":"Maria","year":2017,"state":"VI","exposed":29.2,"pd_res":75.0,"dmg":0.389,"econ":4048622468.0,"wind":136.0,"counties":3,"dollars":83766022.0,"records":74,"apps":22924,"mission":1},{"storm":"Florence","year":2018,"state":"SC","exposed":27.5,"pd_res":45268.0,"dmg":0.001,"econ":81585318.0,"wind":85.0,"counties":46,"dollars":3785.0,"records":11,"apps":16241,"mission":1},{"storm":"Dorian","year":2019,"state":"NC","exposed":24.8,"pd_res":94146.0,"dmg":0.0,"econ":72064867.0,"wind":88.0,"counties":100,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Isaias","year":2020,"state":"FL","exposed":23.7,"pd_res":170156.0,"dmg":0.0,"econ":63231526.0,"wind":80.0,"counties":19,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Matthew","year":2016,"state":"GA","exposed":21.5,"pd_res":73180.0,"dmg":0.0,"econ":80025761.0,"wind":130.0,"counties":30,"dollars":0.0,"records":3,"apps":20861,"mission":0},{"storm":"Isaias","year":2020,"state":"CT","exposed":19.1,"pd_res":18378.0,"dmg":0.001,"econ":157925849.0,"wind":80.0,"counties":8,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Hermine","year":2016,"state":"FL","exposed":18.6,"pd_res":157630.0,"dmg":0.0,"econ":51723222.0,"wind":70.0,"counties":26,"dollars":0.0,"records":0,"apps":5975,"mission":0},{"storm":"Zeta","year":2020,"state":"AL","exposed":17.9,"pd_res":53460.0,"dmg":0.0,"econ":34082809.0,"wind":100.0,"counties":21,"dollars":0.0,"records":0,"apps":21093,"mission":0},{"storm":"Dorian","year":2019,"state":"SC","exposed":15.4,"pd_res":45100.0,"dmg":0.0,"econ":66663341.0,"wind":88.0,"counties":46,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Elsa","year":2021,"state":"FL","exposed":14.7,"pd_res":172023.0,"dmg":0.0,"econ":9636233.0,"wind":55.0,"counties":37,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Michael","year":2018,"state":"NC","exposed":10.6,"pd_res":94177.0,"dmg":0.0,"econ":23921236.0,"wind":140.0,"counties":21,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Delta","year":2020,"state":"MS","exposed":8.2,"pd_res":35547.0,"dmg":0.0,"econ":15284833.0,"wind":90.0,"counties":29,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Olivia","year":2018,"state":"HI","exposed":6.6,"pd_res":5008.0,"dmg":0.001,"econ":61861960.0,"wind":40.0,"counties":4,"dollars":0.0,"records":4,"apps":0,"mission":0},{"storm":"Hanna","year":2020,"state":"TX","exposed":6.2,"pd_res":166036.0,"dmg":0.0,"econ":16616716.0,"wind":80.0,"counties":32,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Cristobal","year":2020,"state":"LA","exposed":5.3,"pd_res":38926.0,"dmg":0.0,"econ":2497668.0,"wind":50.0,"counties":64,"dollars":0.0,"records":2,"apps":0,"mission":0},{"storm":"Nate","year":2017,"state":"AL","exposed":5.2,"pd_res":52021.0,"dmg":0.0,"econ":19482395.0,"wind":75.0,"counties":39,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Michael","year":2018,"state":"VA","exposed":5.1,"pd_res":64475.0,"dmg":0.0,"econ":5739842.0,"wind":140.0,"counties":36,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Nate","year":2017,"state":"MS","exposed":5.0,"pd_res":35583.0,"dmg":0.0,"econ":18926754.0,"wind":75.0,"counties":7,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Henri","year":2021,"state":"MA","exposed":4.9,"pd_res":38142.0,"dmg":0.0,"econ":21268046.0,"wind":55.0,"counties":0,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Irma","year":2017,"state":"GA","exposed":4.7,"pd_res":74450.0,"dmg":0.0,"econ":15754858.0,"wind":145.0,"counties":159,"dollars":0.0,"records":0,"apps":43804,"mission":0},{"storm":"Henri","year":2021,"state":"RI","exposed":4.3,"pd_res":5264.0,"dmg":0.001,"econ":13674352.0,"wind":55.0,"counties":5,"dollars":1598.0,"records":3,"apps":0,"mission":1},{"storm":"Matthew","year":2016,"state":"NC","exposed":3.3,"pd_res":91179.0,"dmg":0.0,"econ":11581403.0,"wind":130.0,"counties":66,"dollars":55840.0,"records":1,"apps":81094,"mission":1},{"storm":"Henri","year":2021,"state":"CT","exposed":3.2,"pd_res":18200.0,"dmg":0.0,"econ":7496244.0,"wind":55.0,"counties":8,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Fred","year":2021,"state":"FL","exposed":3.2,"pd_res":172023.0,"dmg":0.0,"econ":3551789.0,"wind":55.0,"counties":23,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Ida","year":2021,"state":"MS","exposed":2.6,"pd_res":36623.0,"dmg":0.0,"econ":7037642.0,"wind":130.0,"counties":82,"dollars":0.0,"records":0,"apps":7519,"mission":0},{"storm":"Douglas","year":2020,"state":"HI","exposed":0.4,"pd_res":5319.0,"dmg":0.0,"econ":5125460.0,"wind":75.0,"counties":4,"dollars":0.0,"records":2,"apps":0,"mission":0},{"storm":"Sally","year":2020,"state":"MS","exposed":0.4,"pd_res":35547.0,"dmg":0.0,"econ":232194.0,"wind":95.0,"counties":24,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Henri","year":2021,"state":"NY","exposed":0.1,"pd_res":113991.0,"dmg":0.0,"econ":71414.0,"wind":55.0,"counties":26,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Nate","year":2017,"state":"LA","exposed":0.0,"pd_res":35042.0,"dmg":0.0,"econ":2429.0,"wind":75.0,"counties":19,"dollars":5890.0,"records":7,"apps":0,"mission":1},{"storm":"Harvey","year":2017,"state":"LA","exposed":0.0,"pd_res":35042.0,"dmg":0.0,"econ":0.0,"wind":115.0,"counties":20,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Matthew","year":2016,"state":"VA","exposed":0.0,"pd_res":63342.0,"dmg":0.0,"econ":0.0,"wind":130.0,"counties":10,"dollars":0.0,"records":0,"apps":5541,"mission":0},{"storm":"Nate","year":2017,"state":"FL","exposed":0.0,"pd_res":158098.0,"dmg":0.0,"econ":0.0,"wind":75.0,"counties":2,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Laura","year":2020,"state":"MS","exposed":0.0,"pd_res":35547.0,"dmg":0.0,"econ":0.0,"wind":130.0,"counties":24,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Sally","year":2020,"state":"LA","exposed":0.0,"pd_res":38926.0,"dmg":0.0,"econ":0.0,"wind":95.0,"counties":64,"dollars":0.0,"records":0,"apps":0,"mission":0},{"storm":"Zeta","year":2020,"state":"GA","exposed":0.0,"pd_res":78826.0,"dmg":0.0,"econ":0.0,"wind":100.0,"counties":21,"dollars":0.0,"records":0,"apps":0,"mission":0}];
+const NOTES = {
+ "Zeta2020LA": "Checked: FEMA had 2 federal medical teams on alert, then stood them down (4 mission records cancelled to $0). New Orleans ran 3 free oxygen-tank exchange sites. Reading: the city and state covered it.",
+ "Sally2020FL": "Checked: about 90% of Escambia County lost power. An oxygen user told AP that without a generator he and his son would be dead and nobody could reach them. Reading: local shelter, but people on equipment were left on their own.",
+ "Sally2020AL": "Checked: Mobile County opened a medical needs shelter. Baldwin County, where Sally landed, opened shelters that powered home medical equipment but had no medical staff. Reading: partly covered.",
+ "Zeta2020MS": "Checked: Waveland's mayor called it the worst hit since Katrina. The state's medical needs shelter opened for Sally and Ida, but no record shows it opening for Zeta. Reading: unclear.",
+ "Michael2018GA": "Checked: two days after landfall a federal health call noted no request for federal help from Georgia; about two dozen hospitals and nursing homes ran on generators. Reading: the state did not ask."
+};
+// Expected federal medical help model: the same two-part model as run_expected_help.py, run live in the browser.
+// Part 1: logistic regression (L2, C = 1, balanced class weights) -> chance of any ESF-8 mission.
+// Part 2: ridge regression (alpha = 1) on storm-states with a mission -> log mission dollars.
+// Expected dollars = chance x exp(predicted log dollars). Features standardized on the training rows only.
+
+function feats(r) {
+  return [Math.log1p(r.exposed), Math.log1p(r.econ), r.wind, Math.log1p(r.counties)];
+}
+
+function scaler(X) {
+  const k = X[0].length, n = X.length, mu = Array(k).fill(0), sd = Array(k).fill(0);
+  X.forEach(x => x.forEach((v, j) => mu[j] += v / n));
+  X.forEach(x => x.forEach((v, j) => sd[j] += (v - mu[j]) ** 2 / n));
+  for (let j = 0; j < k; j++) sd[j] = Math.sqrt(sd[j]) || 1;
+  return x => x.map((v, j) => (v - mu[j]) / sd[j]);
+}
+
+function solve(A, b) {               // Gaussian elimination with partial pivoting
+  const n = b.length, M = A.map((row, i) => [...row, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let r = c + 1; r < n; r++) {
+      const f = M[r][c] / M[c][c];
+      for (let j = c; j <= n; j++) M[r][j] -= f * M[c][j];
+    }
+  }
+  const x = Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r--) {
+    let s = M[r][n];
+    for (let j = r + 1; j < n; j++) s -= M[r][j] * x[j];
+    x[r] = s / M[r][r];
+  }
+  return x;
+}
+
+function fitLogistic(Z, y, C = 1) {  // minimize 0.5|w|^2 + C * sum(sw * logloss); intercept not penalized (Newton's method)
+  const n = Z.length, k = Z[0].length, pos = y.reduce((a, b) => a + b, 0);
+  const sw = y.map(v => n / (2 * (v ? pos : n - pos)));
+  let w = Array(k + 1).fill(0);      // w[0] = intercept
+  for (let it = 0; it < 50; it++) {
+    const g = Array(k + 1).fill(0), H = Array.from({ length: k + 1 }, () => Array(k + 1).fill(0));
+    for (let i = 0; i < n; i++) {
+      const x = [1, ...Z[i]];
+      const p = 1 / (1 + Math.exp(-x.reduce((s, v, j) => s + v * w[j], 0)));
+      const a = C * sw[i];
+      for (let j = 0; j <= k; j++) {
+        g[j] += a * (p - y[i]) * x[j];
+        for (let l = 0; l <= k; l++) H[j][l] += a * p * (1 - p) * x[j] * x[l];
+      }
+    }
+    for (let j = 1; j <= k; j++) { g[j] += w[j]; H[j][j] += 1; }
+    const step = solve(H, g);
+    w = w.map((v, j) => v - step[j]);
+    if (Math.max(...step.map(Math.abs)) < 1e-10) break;
+  }
+  return z => 1 / (1 + Math.exp(-([1, ...z].reduce((s, v, j) => s + v * w[j], 0))));
+}
+
+function fitRidge(Z, y, alpha = 1) { // minimize |y - b - Zw|^2 + alpha |w|^2
+  const n = Z.length, k = Z[0].length;
+  const zm = Array(k).fill(0), ym = y.reduce((a, b) => a + b, 0) / n;
+  Z.forEach(z => z.forEach((v, j) => zm[j] += v / n));
+  const A = Array.from({ length: k }, () => Array(k).fill(0)), b = Array(k).fill(0);
+  for (let i = 0; i < n; i++) {
+    const zc = Z[i].map((v, j) => v - zm[j]);
+    for (let j = 0; j < k; j++) {
+      b[j] += zc[j] * (y[i] - ym);
+      for (let l = 0; l < k; l++) A[j][l] += zc[j] * zc[l];
+    }
+  }
+  for (let j = 0; j < k; j++) A[j][j] += alpha;
+  const w = solve(A, b), b0 = ym - zm.reduce((s, v, j) => s + v * w[j], 0);
+  return z => b0 + z.reduce((s, v, j) => s + v * w[j], 0);
+}
+
+// Train on every storm except `storm` (all its states held out together) and predict the held-out rows.
+function predictHeldOut(rows, stormKey) {
+  const train = rows.filter(r => r.storm + r.year !== stormKey);
+  const test = rows.filter(r => r.storm + r.year === stormKey);
+  const s1 = scaler(train.map(feats));
+  const clf = fitLogistic(train.map(r => s1(feats(r))), train.map(r => r.mission));
+  const pos = train.filter(r => r.dollars > 0);
+  const s2 = scaler(pos.map(feats));
+  const reg = fitRidge(pos.map(r => s2(feats(r))), pos.map(r => Math.log(r.dollars)));
+  return {
+    nTrain: train.length, nTrainStorms: new Set(train.map(r => r.storm + r.year)).size, nPos: pos.length,
+    preds: test.map(r => {
+      const chance = clf(s1(feats(r))), ifMission = Math.exp(reg(s2(feats(r))));
+      return { row: r, chance, ifMission, expected: chance * ifMission };
+    })
+  };
+}
+
+function verdict(expected, actual) {
+  if (expected >= 1e5 && actual < 0.1 * expected) return "under";
+  if (actual >= 1e5 && actual > 10 * expected) return "over";
+  return "ok";
+}
+
+
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const key = r => r.storm + r.year + r.state;
+const name = r => `${r.storm}–${r.state} ${r.year}`;
+const money = v => v === 0 ? "$0" : v >= 1e6 ? "$" + (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + "M" : v >= 1e4 ? "$" + Math.round(v / 1e3) + "k" : "$" + Math.round(v).toLocaleString("en-US");
+const logPct = v => Math.max(0, Math.min(100, (Math.log10(Math.max(v, 100)) - 2) / 7 * 100));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+
+// Expected help for every row, each from a model trained with its own storm held out
+const EXP = {};
+for (const s of new Set(ROWS.map(r => r.storm + r.year))) for (const p of predictHeldOut(ROWS, s).preds) EXP[key(p.row)] = p;
+
+const sorted = [...ROWS].sort((a, b) => a.year - b.year || a.storm.localeCompare(b.storm) || a.state.localeCompare(b.state));
+$("sel").innerHTML = sorted.map(r => `<option value="${key(r)}">${name(r)}</option>`).join("");
+const QUICK = [["Zeta2020LA", "Zeta–LA (flagged)"], ["Sally2020AL", "Sally–AL (flagged)"], ["Michael2018GA", "Michael–GA (flagged)"], ["Irma2017FL", "Irma–FL (as expected)"], ["Maria2017PR", "Maria–PR (over)"]];
+$("chips").insertAdjacentHTML("beforeend", QUICK.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join(""));
+
+let running = 0;
+async function run(k) {
+  const id = ++running, r = ROWS.find(x => key(x) === k);
+  $("sel").value = k;
+  document.querySelectorAll("#chips button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  ["s1", "s2", "s3", "s4"].forEach(s => $(s).classList.remove("on"));
+  ["c1", "c2", "c3", "c4"].forEach(c => $(c).textContent = "");
+  $("rName").textContent = name(r); $("rVerdict").textContent = "Running…"; $("rVerdict").className = "verdict";
+  $("rExp").textContent = "…"; $("rAct").textContent = "…"; $("bExp").style.width = "0"; $("bAct").style.width = "0";
+  $("rFacts").innerHTML = ""; $("rNote").textContent = ""; $("rNote").style.display = "none";
+  draw(k);
+
+  $("s1").classList.add("on");
+  $("c1").textContent = `${Math.round(r.pd_res).toLocaleString("en-US")} residents × ${(r.dmg * 100).toFixed(1)}% damaged = about ${Math.round(r.exposed).toLocaleString("en-US")} exposed`;
+  await wait(700); if (id !== running) return;
+
+  const fit = predictHeldOut(ROWS, r.storm + r.year), p = fit.preds.find(q => q.row.state === r.state);
+  $("s2").classList.add("on");
+  $("c2").textContent = `Trained on ${fit.nTrain} storm-states from ${fit.nTrainStorms} other storms (${fit.nPos} got a mission). ${r.storm} ${r.year} held out.`;
+  await wait(800); if (id !== running) return;
+
+  $("s3").classList.add("on");
+  $("c3").textContent = `${(p.chance * 100).toFixed(0)}% chance × ${money(p.ifMission)} if sent = ${money(p.expected)} expected`;
+  $("rExp").textContent = money(p.expected); $("bExp").style.width = logPct(p.expected) + "%";
+  await wait(700); if (id !== running) return;
+
+  const v = verdict(p.expected, r.dollars);
+  $("s4").classList.add("on");
+  const ratio = p.expected > 0 ? r.dollars / p.expected : 0;
+  $("c4").textContent = r.dollars === 0 ? `Actual $0: no federal medical mission was paid.` : `Actual ${money(r.dollars)} = ${ratio >= 10 ? Math.round(ratio) + "×" : (ratio * 100).toFixed(0) + "% of"} expected`;
+  $("rAct").textContent = money(r.dollars); $("bAct").style.width = logPct(r.dollars) + "%";
+  $("rVerdict").textContent = v === "under" ? "Under-served" : v === "over" ? "Over 10× expected" : p.expected < 1e5 && r.dollars === 0 ? "Not flagged: little help expected" : "About as expected";
+  $("rVerdict").className = "verdict " + v;
+  $("rFacts").innerHTML = [["Fragile residents exposed", "about " + Math.round(r.exposed).toLocaleString("en-US")],
+    ["Survivor applications", r.apps == null ? "no program" : r.apps.toLocaleString("en-US")],
+    ["Federal medical mission records", r.records]].map(([a, b]) => `<span>${a}<b>${b}</b></span>`).join("");
+  const n = NOTES[r.storm + r.year + r.state];
+  if (n) { $("rNote").textContent = n; $("rNote").className = "note"; $("rNote").style.display = ""; }
+  else if (v === "under") { $("rNote").textContent = "Flagged for review. Not yet checked against news and state reports; a flag is a question, not proof that no one helped."; $("rNote").className = "note plain"; $("rNote").style.display = ""; }
+}
+
+// Scatter: expected (x) vs actual (y), log scales, $0 drawn on a bottom band
+let sel = null;
+function draw(k) {
+  if (k) sel = k;
+  const svg = $("plot"), W = svg.clientWidth || 700, H = svg.clientHeight || 440;
+  const m = { l: 62, r: 16, t: 14, b: 44 }, band = 26;
+  const lo = 2, hi = 9, X = v => m.l + (Math.log10(Math.max(v, 100)) - lo) / (hi - lo) * (W - m.l - m.r);
+  const Y = v => v <= 0 ? H - m.b - band / 2 : (H - m.b - band) - (Math.log10(Math.max(v, 100)) - lo) / (hi - lo) * (H - m.t - m.b - band);
+  const col = v => v === "under" ? "var(--red)" : v === "over" ? "var(--over)" : "var(--ok)";
+  let s = "";
+  for (let e = lo; e <= hi; e++) {
+    const lab = e >= 6 ? "$" + 10 ** (e - 6) + "M" : e >= 3 ? "$" + 10 ** (e - 3) + "k" : "$100";
+    const lab2 = e === 9 ? "$1B" : lab;
+    const showX = W >= 600 || e % 2 === 0;
+    s += `<line x1="${X(10 ** e)}" x2="${X(10 ** e)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)" stroke-width=".6"/>` + (showX ? `<text x="${X(10 ** e)}" y="${H - m.b + 18}" text-anchor="middle">${lab2}</text>` : "");
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(10 ** e)}" y2="${Y(10 ** e)}" stroke="var(--line)" stroke-width=".6"/>` + (e > lo ? `<text x="${m.l - 8}" y="${Y(10 ** e) + 4}" text-anchor="end">${lab2}</text>` : "");
+  }
+  s += `<rect x="${m.l}" y="${H - m.b - band}" width="${W - m.l - m.r}" height="${band}" fill="var(--line)" opacity=".35"/><text x="${m.l - 8}" y="${H - m.b - band / 2 + 4}" text-anchor="end">$0</text>`;
+  s += `<line x1="${X(100)}" y1="${Y(100)}" x2="${X(1e9)}" y2="${Y(1e9)}" stroke="var(--mute)" stroke-dasharray="5 4"/>`;
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">Expected federal medical help (model, storm held out)</text>`;
+  s += `<text transform="translate(14 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">Actual help</text>`;
+  for (const r of ROWS) {
+    const p = EXP[key(r)], v = verdict(p.expected, r.dollars), jit = r.dollars === 0 ? ((r.exposed * 7919) % 15) - 7 : 0;
+    s += `<circle data-k="${key(r)}" cx="${X(p.expected)}" cy="${Y(r.dollars) + jit}" r="${key(r) === sel ? 9 : 5.5}" fill="${col(v)}" stroke="${key(r) === sel ? "var(--ink)" : "var(--panel)"}" stroke-width="${key(r) === sel ? 3 : 1}"><title>${name(r)}: expected ${money(p.expected)}, actual ${money(r.dollars)}</title></circle>`;
+  }
+  if (sel) {
+    const r = ROWS.find(x => key(x) === sel), p = EXP[sel], x = X(p.expected), right = x > W * .7;
+    s += `<text class="lab" x="${x + (right ? -14 : 14)}" y="${Y(r.dollars) - 12}" text-anchor="${right ? "end" : "start"}">${name(r)}</text>`;
+  }
+  svg.innerHTML = s;
+}
+const ro = new ResizeObserver(() => draw()); ro.observe($("plot"));
+
+$("run").addEventListener("click", () => run($("sel").value));
+$("sel").addEventListener("change", () => run($("sel").value));
+$("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) run(b.dataset.k); });
+$("plot").addEventListener("click", e => { const c = e.target.closest("circle"); if (c) run(c.dataset.k); });
+addEventListener("claude:export", e => e.detail.setRows("#plot", ROWS.map(r => ({ "Storm-state": name(r), "Fragile residents exposed": Math.round(r.exposed), "Expected help": money(EXP[key(r)].expected), "Actual help": money(r.dollars), "Result": verdict(EXP[key(r)].expected, r.dollars) }))));
+run("Zeta2020LA");
+}
+</script>
+</body>
+</html>
