@@ -1,3 +1,5 @@
+> **Note:** This is an earlier version of our project. Our final project is **[hurricane-unmet-need](https://github.com/yunbozli/hurricane-unmet-need)** ([live site](https://yunbozli.github.io/hurricane-unmet-need/)).
+
 # [Project title]
 
 **Live demo:** open `index.html`, or the GitHub Pages link for this repository.
