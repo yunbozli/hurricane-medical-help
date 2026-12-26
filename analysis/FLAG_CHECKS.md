@@ -1,21 +1,18 @@
-# Checking the priority under-served flags against the record (Dec 19, 2026)
+# Checking the key under-served flags (Dec 19, 2026)
 
-Question for each flag: did medical help come from somewhere the federal ESF-8 data cannot see
-(state, city, private ambulances, other states through EMAC)? Sources are official releases and news;
-no public after-action reports were found. Absence of a record is not proof nothing happened.
+For each flag, we asked whether medical assistance came from somewhere outside the federal ESF-8 information (for example, the state, the city, private ambulances, or other states through EMAC). We used official releases and news reports. No public after-action reports were found. A lack of information does not mean that no assistance was provided.
 
 | Flag | What the record shows | Reading |
 |---|---|---|
-| Zeta–LA 2020 (about 1,340 exposed) | FEMA: 2 Disaster Medical Assistance Teams "on alert and will respond, if needed" (Oct 28–29), then "rostered" (Oct 30); not deployed. New Orleans ran 3 free oxygen-tank exchange sites and a Special Needs Registry line; city and Louisiana Department of Health worked with power-dependent residents. Global Medical Response sent 50+ paramedics/EMTs and 25 ambulances to Louisiana (requester not named). | Federal help staged then stood down (matches 4 ESF-8 records cancelled to $0); city and state covered it |
-| Sally–FL 2020 (about 560) | FDOH-Escambia: about 90% of county residents lost power. Pensacola Bay Center shelter took special-needs residents; county requested "multiple assets and personnel" from state and federal partners. AP: a 77-year-old who relies on an oxygen machine said he and his son would be dead without a generator and nobody could reach them. | Local shelter, but evidence of equipment users left on their own |
-| Sally–AL 2020 (about 370) | Mobile County Health Department opened a Medical Needs Shelter. Baldwin County EMA opened Electrical Support Shelters for home medical equipment, with no medical personnel. Hundreds of thousands without power for days. FEMA: IMAT, cots, generators (non-medical). | Partly covered: power but no medical care at the landfall county |
-| Zeta–MS 2020 (about 250) | Waveland mayor: worst damage since Katrina. Mississippi National Guard "Joint Task Force Zeta". The State Medical Needs Shelter (Wiggins, Stone County) opened for Sally and Ida; no record found of it opening for Zeta. FEMA IMAT at the state EOC. | Unclear |
-| Michael–GA 2018 (about 220) | HHS Healthcare and Public Health sector call, Oct 11, 2018: "No asks for federal support yet in Georgia". Georgia Health Department: about two dozen hospitals and nursing homes on backup generators. CMS issued Georgia waivers for replacing medical equipment and supplies. | State did not request federal medical help; facilities ran on generators (matches 2 ESF-8 records cancelled) |
+| Zeta, LA 2020 (about 1,340 exposed) | FEMA: 2 Disaster Medical Assistance Teams "on alert and will respond, if needed" (Oct 28-29), then "rostered" (Oct 30), but not deployed. New Orleans ran 3 free oxygen tank exchange sites and a Special Needs Registry phone line. The city and the Louisiana Department of Health worked with power-dependent residents. Global Medical Response sent 50+ paramedics/EMTs and 25 ambulances to Louisiana (requester not named). | Federal assistance was prepared but then stood down (consistent with 4 ESF-8 records cancelled to $0). The city and state addressed the needs. |
+| Sally, FL 2020 (about 560) | FDOH-Escambia: about 90% of county residents lost power. The Pensacola Bay Center shelter accepted special-needs residents. The county requested "multiple assets and personnel" from state and federal partners. AP: a 77-year-old man who relies on an oxygen machine said that he and his son would be dead without a generator and that nobody could reach them. | Local shelter, but evidence that some equipment users were left on their own. |
+| Sally, AL 2020 (about 370) | The Mobile County Health Department opened a Medical Needs Shelter. Baldwin County EMA opened Electrical Support Shelters (without medical staff) for people who use home medical equipment. Hundreds of thousands were without power for days. FEMA provided an IMAT, cots, and generators (non-medical). | Partially addressed: power was provided, but no medical care, in the landfall county. |
+| Zeta, MS 2020 (about 250) | The mayor of Waveland described the damage as the worst since Katrina. The Mississippi National Guard formed "Joint Task Force Zeta". The State Medical Needs Shelter (Wiggins, Stone County) opened for Sally and Ida, but no record was found of it opening for Zeta. A FEMA IMAT was at the state EOC. | Unclear |
+| Michael, GA 2018 (about 220) | HHS Healthcare and Public Health sector call (Oct 11, 2018): "No asks for federal support yet in Georgia". About two dozen Georgia hospitals and nursing homes were running on backup generators. CMS issued waivers for Georgia so that medical equipment and supplies could be replaced. | The state had not requested federal medical assistance as of that call. Facilities ran on generators (consistent with 2 ESF-8 records cancelled). |
 
-EMAC: no state-to-state medical deployment found for any of the five.
+EMAC: no state-to-state medical deployment was found for any of the five.
 
-Pattern: in every flag checked, the federal medical system was ready or had records opened but was not used.
-A flag therefore means "many fragile people exposed and the state relied on its own medical response", not "no one helped".
+For every flag checked, we found no ESF-8 money spent. In some cases, federal medical teams were on alert or records were opened and then cancelled. A flag therefore means that many vulnerable people were exposed and that ESF-8 missions were not used, not that no assistance was provided.
 
 ## Sources
 - FEMA, Update on FEMA Preparations for Hurricane Zeta (Oct 28, 2020): https://www.fema.gov/press-release/20201028/update-fema-preparations-hurricane-zeta
@@ -36,13 +33,13 @@ A flag therefore means "many fragile people exposed and the state relied on its 
 - AJC, Two dozen Georgia hospitals, nursing homes relying on backup generators (Oct 12, 2018): https://www.ajc.com/weather/hurricanes/two-dozen-georgia-hospitals-nursing-homes-relying-backup-generators-deadly-storm-wake/bffOw6eUo80uvwUDwgUIUJ
 - CMS, CMS Acts to help with Hurricane Michael Emergency Response (Oct 11, 2018): https://www.cms.gov/newsroom/press-releases/cms-acts-help-hurricane-michael-emergency-response
 
-## Ida–NJ 2021 (survivor-need Gap Finder flag; no Hazus run, so not in the expected-help model)
+## Ida, NJ 2021 (flag from our survivor-need Gap Finder; no Hazus run, so not included in the expected-help model)
 
 Our data: 84,642 survivor applications (24.9 per 1,000 households), 0 ESF-8 mission records, $0.
 
 | What the record shows | Reading |
 |---|---|
-| Ida's remnants caused record flash flooding and tornadoes on Sept 1–2, 2021; New Jersey had the most Northeast deaths (23 on Sept 2, rising to about 30). Gov. Murphy said most were people caught in their vehicles by flooding. NJ power outages were about 32,600 customers on the evening of Sept 2, far smaller and shorter than Gulf landfalls. HHS declared a Public Health Emergency for New Jersey on Sept 3, and CMS issued waivers so hospitals and other facilities could keep operating; HHS's NDMS medical teams went to Louisiana. | A flood and housing disaster. Federal health help came as a public health emergency, not an ESF-8 mission. Likely not a medical gap: survivor need is not medical need, which supports measuring medical exposure in the main analysis. |
+| Ida's remnants caused record flash flooding and tornadoes on Sept 1-2, 2021. New Jersey had the most deaths in the Northeast (23 on Sept 2, rising to about 30). Governor Murphy said that most were people caught in their vehicles by flooding. New Jersey power outages were about 32,600 customers on the evening of Sept 2, far fewer and shorter than for Gulf Coast landfalls. HHS declared a Public Health Emergency for New Jersey on Sept 3, and CMS issued waivers so that hospitals and other facilities could keep operating. HHS's NDMS medical teams went to Louisiana. | This was a flood and housing disaster. Federal health assistance came through a public health emergency, not an ESF-8 mission. It was likely not a medical gap: survivor need is not the same as medical need, which supports using medical exposure in our main analysis. |
 
 Sources:
 - CMS, In Response to Hurricane Ida Public Health Emergency, CMS Announces Support for Residents of New Jersey and New York (Sept 7, 2021): https://www.cms.gov/newsroom/press-releases/response-hurricane-ida-public-health-emergency-cms-announces-support-residents-new-jersey-new-york
